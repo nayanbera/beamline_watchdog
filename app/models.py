@@ -461,6 +461,7 @@ class ActionLog(db.Model):
     command = db.Column(db.String(1000))
     success = db.Column(db.Boolean)
     output = db.Column(db.Text)
+    reason = db.Column(db.Text)      # why the admin made this change (ADD/EDIT entries)
 
 
 class SystemConfig(db.Model):
@@ -484,6 +485,7 @@ class PVChangeHistory(db.Model):
     change_type = db.Column(db.String(20),  nullable=False)   # 'edit' | 'bulk'
     old_values  = db.Column(db.Text, nullable=False)          # JSON snapshot before change
     new_values  = db.Column(db.Text, nullable=False)          # JSON snapshot after change
+    reason      = db.Column(db.Text)                          # why the change was made
 
     pv = db.relationship('PVMonitor', backref='change_history')
 

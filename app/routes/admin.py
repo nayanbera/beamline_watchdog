@@ -64,7 +64,7 @@ def _pv_snapshot(pv):
     }
 
 
-def _record_pv_history(pv, old_snap, new_snap, change_type):
+def _record_pv_history(pv, old_snap, new_snap, change_type, reason=None):
     entry = PVChangeHistory(
         pv_id=pv.id,
         pv_name=pv.pv_name,
@@ -72,8 +72,26 @@ def _record_pv_history(pv, old_snap, new_snap, change_type):
         change_type=change_type,
         old_values=json.dumps(old_snap),
         new_values=json.dumps(new_snap),
+        reason=reason,
     )
     db.session.add(entry)
+
+def _require_reason(form, errors):
+    """The reason for an add/edit is mandatory (the form field always starts empty)."""
+    reason = form.get('reason', '').strip()
+    if not reason:
+        errors['reason'] = 'Please state the reason for this change.'
+    return reason
+
+
+def _log_change(kind, name, is_edit, reason):
+    """Record an add/edit with its reason in the action log and the application log."""
+    action = 'EDIT' if is_edit else 'ADD'
+    db.session.add(ActionLog(
+        admin_username=current_user.username, action=action,
+        process_name=f'[{kind}] {name}', command='', success=True, reason=reason))
+    logger.info('%s %s "%s" by %s. Reason: %s', action, kind, name, current_user.username, reason)
+
 
 CONDITION_OPS = [
     ('>', 'value > threshold  (alarm when above)'),
@@ -227,6 +245,7 @@ def pv_form(pv_id=None):
 
     if request.method == 'POST':
         old_snap = _pv_snapshot(pv) if pv_id else None   # capture before any modification
+        reason = _require_reason(request.form, errors)
         pv.pv_name = request.form.get('pv_name', '').strip()
         pv.alias = request.form.get('alias', '').strip() or None
         pv.description = request.form.get('description', '').strip() or None
@@ -317,7 +336,8 @@ def pv_form(pv_id=None):
                 db.session.add(pv)
                 db.session.flush()   # get pv.id before recording history
             if old_snap is not None:
-                _record_pv_history(pv, old_snap, _pv_snapshot(pv), 'edit')
+                _record_pv_history(pv, old_snap, _pv_snapshot(pv), 'edit', reason)
+            _log_change('PV', pv.pv_name, bool(pv_id), reason)
             db.session.commit()
             flash(f'PV "{pv.pv_name}" {"updated" if pv_id else "added"} successfully.', 'success')
             return redirect(url_for('admin.pvs'))
@@ -865,6 +885,7 @@ def process_form(proc_id=None):
     errors = {}
 
     if request.method == 'POST':
+        reason = _require_reason(request.form, errors)
         pm.name = request.form.get('name', '').strip()
         pm.description = request.form.get('description', '').strip() or None
         pm.match_type = request.form.get('match_type', 'name')
@@ -898,6 +919,7 @@ def process_form(proc_id=None):
         if not errors:
             if not proc_id:
                 db.session.add(pm)
+            _log_change('Process', pm.name, bool(proc_id), reason)
             db.session.commit()
             flash(f'Process monitor "{pm.name}" {"updated" if proc_id else "added"}.', 'success')
             return redirect(url_for('admin.processes'))
@@ -1242,6 +1264,7 @@ def ioc_form(ioc_id=None):
 
     if request.method == 'POST':
         f = request.form
+        reason = _require_reason(f, errors)
         ioc.name = f.get('name', '').strip()
         ioc.description = f.get('description', '').strip() or None
         ioc.ioc_type = 'hard' if f.get('ioc_type') == 'hard' else 'soft'
@@ -1326,6 +1349,7 @@ def ioc_form(ioc_id=None):
         if not errors:
             if not ioc_id:
                 db.session.add(ioc)
+            _log_change('IOC', ioc.name, bool(ioc_id), reason)
             db.session.commit()
             flash(f'Soft-IOC "{ioc.name}" {"updated" if ioc_id else "added"}.', 'success')
             return redirect(url_for('admin.iocs'))

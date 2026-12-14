@@ -60,7 +60,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link {{ 'active' if request.endpoint in ['admin.processes','admin.process_form','admin.action_logs'] }}"
+          <a class="nav-link {{ 'active' if request.endpoint in ['admin.processes','admin.process_form'] }}"
              href="{{ url_for('admin.processes') }}">
             <i class="bi bi-cpu"></i> Processes
           </a>
@@ -80,7 +80,13 @@
         <li class="nav-item">
           <a class="nav-link {{ 'active' if request.endpoint == 'admin.logs' }}"
              href="{{ url_for('admin.logs') }}">
-            <i class="bi bi-journal-text"></i> Logs
+            <i class="bi bi-bell"></i> Alarm Log
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if request.endpoint == 'admin.action_logs' }}"
+             href="{{ url_for('admin.action_logs') }}">
+            <i class="bi bi-clock-history"></i> Action Log
           </a>
         </li>
         <li class="nav-item">

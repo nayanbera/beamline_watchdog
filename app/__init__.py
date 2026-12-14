@@ -247,6 +247,11 @@ def _run_migrations():
             if existing and 'extra_email_list_ids' not in existing:
                 conn.execute(text(f'ALTER TABLE {table} ADD COLUMN extra_email_list_ids TEXT'))
 
+        for table in ('action_logs', 'pv_change_history'):
+            existing = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})"))}
+            if existing and 'reason' not in existing:
+                conn.execute(text(f'ALTER TABLE {table} ADD COLUMN reason TEXT'))
+
         result = conn.execute(text("PRAGMA table_info(categories)"))
         existing = {row[1] for row in result}
         if 'color' not in existing:

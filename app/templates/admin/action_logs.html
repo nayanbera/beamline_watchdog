@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
-{% block title %}Process Action Log — Admin{% endblock %}
+{% block title %}Action Log — Admin{% endblock %}
 
 {% block content %}
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h4 class="mb-0"><i class="bi bi-clock-history"></i> Process Action Log</h4>
+  <h4 class="mb-0"><i class="bi bi-clock-history"></i> Action Log</h4>
   <a href="{{ url_for('admin.processes') }}" class="btn btn-outline-secondary btn-sm">
     <i class="bi bi-arrow-left"></i> Back to Processes
   </a>
 </div>
 
 <p class="text-muted small">
-  All start, stop, and kill actions performed from the browser. Every action is logged regardless of success.
+  All start / stop / kill actions and every PV, process and IOC addition or edit (with the stated reason) made from the browser. Alarms and notifications are in the separate Alarm Log.
 </p>
 
 <div class="card shadow-sm">
@@ -21,10 +21,11 @@
           <th>Time</th>
           <th>Admin</th>
           <th>Action</th>
-          <th>Process</th>
+          <th>Item</th>
           <th>Command</th>
           <th>Result</th>
           <th>Output</th>
+          <th>Reason</th>
         </tr>
       </thead>
       <tbody>
@@ -34,7 +35,7 @@
           <td class="small"><strong>{{ a.admin_username }}</strong></td>
           <td>
             <span class="badge
-              {{ 'bg-success' if a.action == 'START' else ('bg-warning text-dark' if a.action == 'STOP' else 'bg-danger') }}">
+              {{ {'START': 'bg-success', 'STOP': 'bg-warning text-dark', 'ADD': 'bg-primary', 'EDIT': 'bg-info text-dark'}.get(a.action, 'bg-danger') }}">
               {{ a.action }}
             </span>
           </td>
@@ -48,10 +49,11 @@
             {% endif %}
           </td>
           <td class="small text-muted">{{ a.output or '—' }}</td>
+          <td class="small">{{ a.reason or '—' }}</td>
         </tr>
         {% else %}
         <tr>
-          <td colspan="7" class="text-center text-muted py-4">No actions recorded yet.</td>
+          <td colspan="8" class="text-center text-muted py-4">No actions recorded yet.</td>
         </tr>
         {% endfor %}
       </tbody>

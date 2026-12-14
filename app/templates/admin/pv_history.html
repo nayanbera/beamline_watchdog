@@ -56,6 +56,7 @@
             {% endif %}
           </td>
           <td class="small">
+            {% if e.reason %}<div class="mb-1"><i class="bi bi-chat-left-text"></i> <em>{{ e.reason }}</em></div>{% endif %}
             {% set changed = [] %}
             {% for key in ['condition_op','condition_value','condition_value2',
                            'condition_clear_value','alarm_delay','clear_delay',
