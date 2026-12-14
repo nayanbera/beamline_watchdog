@@ -803,6 +803,11 @@ def bulk_update():
         flash('No items selected.', 'warning')
         return redirect(request.referrer or url_for('admin.index'))
 
+    reason = request.form.get('reason', '').strip()
+    if not reason:
+        flash('Bulk change not applied: please state the reason for this change.', 'danger')
+        return redirect(request.referrer or url_for('admin.index'))
+
     def _parse(key):
         """Return (value_or_None, changed). '' = no change, '__none__' = set NULL."""
         v = request.form.get(key, '').strip()
@@ -869,7 +874,19 @@ def bulk_update():
             item.condition_value  = cond_value
             item.condition_value2 = cond_value2
         if old_snap is not None:
-            _record_pv_history(item, old_snap, _pv_snapshot(item), 'bulk')
+            _record_pv_history(item, old_snap, _pv_snapshot(item), 'bulk', reason)
+    changes = [label for label, on in (('category', change_cat), ('email list', change_email),
+                                       ('enabled state', change_enabled),
+                                       ('alarm condition', change_condition)) if on]
+    names = [getattr(i, 'pv_name', None) or i.name for i in items]
+    kind = {'pv': 'PV', 'process': 'Process', 'rule': 'Rule', 'ioc': 'IOC'}[item_type]
+    db.session.add(ActionLog(
+        admin_username=current_user.username, action='BULK',
+        process_name=f'[{kind}] {len(items)} item(s)',
+        command='bulk change: ' + (', '.join(changes) or 'nothing'),
+        success=True, output=', '.join(names), reason=reason))
+    logger.info('BULK %s edit of %d item(s) by %s (%s): %s. Reason: %s', kind, len(items),
+                current_user.username, ', '.join(changes), ', '.join(names), reason)
     db.session.commit()
     flash(f'Updated {len(items)} item(s).', 'success')
     return redirect(url_for(REDIRECT_MAP[item_type]))

@@ -10,7 +10,7 @@
 </div>
 
 <p class="text-muted small">
-  All start / stop / kill actions and every PV, process and IOC addition or edit (with the stated reason) made from the browser. Alarms and notifications are in the separate Alarm Log.
+  All start / stop / kill actions and every PV, process, IOC and rule addition, edit or bulk edit (with the stated reason) made from the browser. Alarms and notifications are in the separate Alarm Log.
 </p>
 
 <div class="card shadow-sm">
@@ -35,7 +35,7 @@
           <td class="small"><strong>{{ a.admin_username }}</strong></td>
           <td>
             <span class="badge
-              {{ {'START': 'bg-success', 'STOP': 'bg-warning text-dark', 'ADD': 'bg-primary', 'EDIT': 'bg-info text-dark'}.get(a.action, 'bg-danger') }}">
+              {{ {'START': 'bg-success', 'STOP': 'bg-warning text-dark', 'ADD': 'bg-primary', 'EDIT': 'bg-info text-dark', 'BULK': 'bg-secondary'}.get(a.action, 'bg-danger') }}">
               {{ a.action }}
             </span>
           </td>

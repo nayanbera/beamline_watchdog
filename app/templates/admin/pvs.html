@@ -88,6 +88,9 @@
                  class="form-control form-control-sm d-none" style="width:90px"
                  placeholder="v2" step="any">
         </div>
+        <input type="text" name="reason" id="bulk-reason" required autocomplete="off"
+               class="form-control form-control-sm" style="width:260px"
+               placeholder="Reason for this bulk change (required)">
         <button type="button" class="btn btn-primary btn-sm"
                 onclick="confirmBulkApply()">
           <i class="bi bi-check2-all"></i> Apply
@@ -277,6 +280,8 @@ function toggleBulkRange() {
 toggleBulkRange();
 
 function confirmBulkApply() {
+  const reason = document.getElementById('bulk-reason');
+  if (!reason.value.trim()) { reason.focus(); reason.reportValidity(); return; }
   const checks = document.querySelectorAll('.row-check:checked');
   const names = Array.from(checks).map(c => {
     const row = c.closest('tr');
